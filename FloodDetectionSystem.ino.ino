@@ -1,43 +1,32 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-// I2C LCD address 0x27, 16 columns x 2 rows
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-// Pins
 const int sensorPin = A0;
-const int greenLED  = 10;   // PWM
-const int yellowLED = 9;    // PWM
-const int redLED    = 5;    // PWM
+const int greenLED  = 10;
+const int yellowLED = 9;
+const int redLED    = 5;
 const int buzzer    = 7;
 
-const int relayPin  = 6;   // active LOW
+const int relayPin  = 6;
 const int PUMP_ON   = HIGH;
 const int PUMP_OFF  = LOW;
 
-// LED brightness (0–255)
-const int DIM = 100;   // about 40 percent brightness
+const int DIM = 100;
 
-// Dynamic calibration
 int minVal = 1023;
 int maxVal = 0;
 
-// Status enum
 enum Status { S_GREEN, S_YELLOW, S_RED };
 
-// Non-blocking beep
 unsigned long lastBeep = 0;
 bool beepState = false;
 
 
-// -----------------------------
-// LCD update function (safe)
-// -----------------------------
 void updateLCD(int pct, Status st) {
   lcd.setCursor(0,0);
   lcd.print("Water Level:");
-  // if (pct < 100) lcd.print(' ');
-  // if (pct < 10)  lcd.print(' ');
   lcd.print(pct);
 
   lcd.setCursor(0,1);
@@ -47,10 +36,6 @@ void updateLCD(int pct, Status st) {
   if (st == S_RED)    lcd.print("RED-WARNING ");
 }
 
-
-// -----------------------------
-// Smoothed analog read
-// -----------------------------
 int readSmoothed() {
   long sum = 0;
   const int samples = 10;
@@ -75,7 +60,6 @@ void setup() {
 
   Serial.begin(9600);
 
-  // LCD init
   Wire.begin();
   lcd.init();
   lcd.backlight();
@@ -90,14 +74,12 @@ void loop() {
 
   int raw = readSmoothed();
 
-  // Update min/max calibration
   if (raw < minVal) minVal = raw;
   if (raw > maxVal) maxVal = raw;
 
   int range = maxVal - minVal;
-  if (range < 80) range = 80;   // prevents collapse
+  if (range < 80) range = 80;
 
-  // Convert to 0–100%
   float norm = (float)(raw - minVal) / (float)range;
   if (norm < 0) norm = 0;
   if (norm > 1) norm = 1;
@@ -111,9 +93,6 @@ void loop() {
 
   Status current;
 
-  // -------------------------
-  //  CLEAN 3-ZONE THRESHOLDS
-  // -------------------------
   if (pct <= 50) {
     current = S_GREEN;
 
@@ -131,7 +110,6 @@ void loop() {
     analogWrite(yellowLED, DIM);
     analogWrite(redLED, 0);
 
-    // non-blocking beep
     if (millis() - lastBeep > 200) {
       if (beepState) noTone(buzzer);
       else tone(buzzer, 1000);
