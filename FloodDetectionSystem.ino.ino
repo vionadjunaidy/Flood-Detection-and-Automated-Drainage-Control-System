@@ -3,13 +3,13 @@
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-const int sensorPin = A0;
-const int greenLED  = 10;
-const int yellowLED = 9;
-const int redLED    = 5;
-const int buzzer    = 7;
+#define sensorPin A0
+#define greenLED  10
+#define yellowLED 9
+#define redLED    5
+#define buzzer     7
+#define relayPin  6
 
-const int relayPin  = 6;
 const int PUMP_ON   = HIGH;
 const int PUMP_OFF  = LOW;
 
